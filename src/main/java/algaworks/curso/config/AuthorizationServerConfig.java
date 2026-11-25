@@ -39,6 +39,7 @@ public class AuthorizationServerConfig {
             http.securityMatcher(authorizationServer.getEndpointsMatcher());
             authorizationServer.oidc(Customizer.withDefaults());
         });
+        http.cors(Customizer.withDefaults());
         http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults());
         return http.build();
