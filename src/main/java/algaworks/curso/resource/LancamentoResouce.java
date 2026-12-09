@@ -37,6 +37,14 @@ public class LancamentoResouce {
         return lancamentoRepository.filtrar(lancamentoFilter, pageable);
     }
 
+    /*@GetMapping(params = "resumo")
+    @PreAuthorize("hasAuthority('ROLE_PESQUISAR_LANCAMENTO')")
+    public Page<ResumoLancamento>  resumir(LancamentoFilter lancamentoFilter, Pageable pageable) {
+        return LancamentoRepository.resumir(lancamentoFilter, pageable);
+    }
+    */
+
+
     @GetMapping("/{codigo}")
     @PreAuthorize("hasAuthority('ROLE_PESQUISAR_LANCAMENTO')")
     public Lancamento buscarPorCodigo(@PathVariable Long codigo) {
