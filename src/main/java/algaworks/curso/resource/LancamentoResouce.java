@@ -2,6 +2,7 @@ package algaworks.curso.resource;
 
 import algaworks.curso.event.RecursoCriadoEvent;
 import algaworks.curso.model.Lancamento;
+import algaworks.curso.projection.ResumoLancamento;
 import algaworks.curso.repository.LancamentoRepository;
 import algaworks.curso.repository.filter.LancamentoFilter;
 import algaworks.curso.service.LancamentoService;
@@ -37,13 +38,10 @@ public class LancamentoResouce {
         return lancamentoRepository.filtrar(lancamentoFilter, pageable);
     }
 
-    /*@GetMapping(params = "resumo")
-    @PreAuthorize("hasAuthority('ROLE_PESQUISAR_LANCAMENTO')")
-    public Page<ResumoLancamento>  resumir(LancamentoFilter lancamentoFilter, Pageable pageable) {
-        return LancamentoRepository.resumir(lancamentoFilter, pageable);
+    @GetMapping(params = "resumo")
+    public Page<ResumoLancamento> resumir(LancamentoFilter filter, Pageable pageable) {
+        return lancamentoRepository.resumir(filter, pageable);
     }
-    */
-
 
     @GetMapping("/{codigo}")
     @PreAuthorize("hasAuthority('ROLE_PESQUISAR_LANCAMENTO')")

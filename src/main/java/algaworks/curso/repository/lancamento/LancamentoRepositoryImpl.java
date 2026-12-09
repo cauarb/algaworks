@@ -1,7 +1,10 @@
 package algaworks.curso.repository.lancamento;
 
+import algaworks.curso.model.Categoria_;
 import algaworks.curso.model.Lancamento;
 import algaworks.curso.model.Lancamento_;
+import algaworks.curso.model.Pessoa_;
+import algaworks.curso.projection.ResumoLancamento;
 import algaworks.curso.repository.filter.LancamentoFilter;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -18,7 +21,7 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LancamentoRepositoryImpl implements LancamentoRepositoryQuery{
+public class LancamentoRepositoryImpl implements LancamentoRepositoryQuery {
 
     @PersistenceContext
     private EntityManager manager;
@@ -37,24 +40,46 @@ public class LancamentoRepositoryImpl implements LancamentoRepositoryQuery{
         return new PageImpl<>(query.getResultList(), pageable, total(lancamentoFilter));
     }
 
+    public Page<ResumoLancamento> resumir(LancamentoFilter filter, Pageable pageable) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<ResumoLancamento> criteria = builder.createQuery(ResumoLancamento.class);
+        Root<Lancamento> root = criteria.from(Lancamento.class);
+
+        criteria.select(builder.construct(ResumoLancamento.class,
+                root.get(Lancamento_.codigo),
+                root.get(Lancamento_.descricao),
+                root.get(Lancamento_.dataVencimento),
+                root.get(Lancamento_.dataPagamento),
+                root.get(Lancamento_.valor),
+                root.get(Lancamento_.tipo),
+                root.get(Lancamento_.categoria).get(Categoria_.nome),
+                root.get(Lancamento_.pessoa).get(Pessoa_.nome)));
+
+        criteria.where(criarRestricoes(filter, builder, root));
+
+        TypedQuery<ResumoLancamento> query = manager.createQuery(criteria);
+        adicionarRestricoesDePaginacao(query, pageable);
+
+        return new PageImpl<>(query.getResultList(), pageable, total(filter));
+    }
 
 
     private Predicate[] criarRestricoes(LancamentoFilter lancamentoFilter, CriteriaBuilder builder,
-                                      Root<Lancamento> root) {
+                                        Root<Lancamento> root) {
 
         List<Predicate> predicates = new ArrayList<>();
 
-        if (!StringUtils.isEmpty(lancamentoFilter.getDescricao())){
+        if (!StringUtils.isEmpty(lancamentoFilter.getDescricao())) {
             predicates.add(builder.like(
-                    builder.lower(root.get(Lancamento_.descricao)),"%" + lancamentoFilter.getDescricao().toLowerCase() + "%"));
+                    builder.lower(root.get(Lancamento_.descricao)), "%" + lancamentoFilter.getDescricao().toLowerCase() + "%"));
         }
 
-        if(lancamentoFilter.getDataVencimentoDe() != null){
+        if (lancamentoFilter.getDataVencimentoDe() != null) {
             predicates.add(
                     builder.greaterThanOrEqualTo(root.get(Lancamento_.dataVencimento), lancamentoFilter.getDataVencimentoDe()));
         }
 
-        if (lancamentoFilter.getDataVencimentoAte() != null){
+        if (lancamentoFilter.getDataVencimentoAte() != null) {
             predicates.add(
                     builder.lessThanOrEqualTo(root.get(Lancamento_.dataVencimento), lancamentoFilter.getDataVencimentoAte()));
         }
@@ -62,7 +87,7 @@ public class LancamentoRepositoryImpl implements LancamentoRepositoryQuery{
         return predicates.toArray(new Predicate[predicates.size()]);
     }
 
-    private void adicionarRestricoesDePaginacao(TypedQuery<Lancamento> query, Pageable pageable) {
+    private void adicionarRestricoesDePaginacao(TypedQuery<?> query, Pageable pageable) {
         int paginaAtual = pageable.getPageNumber();
         int totalRegistrosPorPagina = pageable.getPageSize();
         int primeiroRegistroDaPagina = paginaAtual * totalRegistrosPorPagina;
