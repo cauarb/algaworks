@@ -1,5 +1,6 @@
 package algaworks.curso.config;
 
+import algaworks.curso.security.UsuarioSistema;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -97,11 +98,15 @@ public class AuthorizationServerConfig {
     @Bean
     public OAuth2TokenCustomizer<JwtEncodingContext> tokenCustomizer() {
         return context -> {
-            if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())
-                    && context.getPrincipal() != null) {
-                Set<String> authorities = context.getPrincipal().getAuthorities().stream()
+            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
+                return;
+            }
+            if (context.getPrincipal().getPrincipal() instanceof UsuarioSistema usuarioSistema) {
+                Set<String> authorities = usuarioSistema.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toSet());
+
+                context.getClaims().claim("nome", usuarioSistema.getUsuario().getNome());
                 context.getClaims().claim("authorities", authorities);
             }
         };

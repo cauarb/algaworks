@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>algaworks</groupId>
-	<artifactId>curso </artifactId>
+	<artifactId>curso</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>

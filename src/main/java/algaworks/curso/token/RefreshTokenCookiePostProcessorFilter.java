@@ -1,5 +1,6 @@
 package algaworks.curso.token;
 
+import algaworks.curso.config.property.AlgamoneyApiProperty;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -19,6 +20,12 @@ import java.io.IOException;
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RefreshTokenCookiePostProcessorFilter extends OncePerRequestFilter {
+
+    private final AlgamoneyApiProperty property;
+
+    public RefreshTokenCookiePostProcessorFilter(AlgamoneyApiProperty property) {
+        this.property = property;
+    }
 
     private final JsonMapper mapper = JsonMapper.builder().build();
 
@@ -43,7 +50,7 @@ public class RefreshTokenCookiePostProcessorFilter extends OncePerRequestFilter 
 
                 Cookie cookie = new Cookie("refreshToken", refreshToken);
                 cookie.setHttpOnly(true);
-                cookie.setSecure(false); // TODO: true em produção (HTTPS)
+                cookie.setSecure(property.getSeguranca().isEnableHttps());
                 cookie.setPath(req.getContextPath() + "/oauth2/token");
                 cookie.setMaxAge(2592000);
                 wrapper.addCookie(cookie);
