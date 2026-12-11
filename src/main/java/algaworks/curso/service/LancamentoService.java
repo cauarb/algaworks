@@ -5,6 +5,7 @@ import algaworks.curso.model.Lancamento;
 import algaworks.curso.model.Pessoa;
 import algaworks.curso.repository.LancamentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 
@@ -18,12 +19,19 @@ public class LancamentoService {
     @Autowired
     private LancamentoRepository lancamentoRepository;
 
-    @PostMapping
     public Lancamento salvar(Lancamento lancamento) {
-        Pessoa pessoa = pessoaService.buscarPessoaPeloCodigo(lancamento.getPessoa().getCodigo());
-        if (pessoa == null || pessoa.isInativo()){
+        Pessoa pessoa;
+        try {
+            pessoa = pessoaService.buscarPessoaPeloCodigo(lancamento.getPessoa().getCodigo());
+        } catch (EmptyResultDataAccessException e) {
             throw new PessoaInexistenteOuInativaException();
         }
+
+        if (pessoa.isInativo()) {
+            throw new PessoaInexistenteOuInativaException();
+        }
+
+        lancamento.setPessoa(pessoa);
         return lancamentoRepository.save(lancamento);
     }
 

@@ -19,7 +19,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/lancamento")
+@RequestMapping("/lancamentos")
 public class LancamentoResouce {
 
     @Autowired
@@ -39,8 +39,9 @@ public class LancamentoResouce {
     }
 
     @GetMapping(params = "resumo")
-    public Page<ResumoLancamento> resumir(LancamentoFilter filter, Pageable pageable) {
-        return lancamentoRepository.resumir(filter, pageable);
+    @PreAuthorize("hasAuthority('ROLE_PESQUISAR_LANCAMENTO')")
+    public Page<ResumoLancamento> resumir(LancamentoFilter lancamentoFilter, Pageable pageable) {
+        return lancamentoRepository.resumir(lancamentoFilter, pageable);
     }
 
     @GetMapping("/{codigo}")

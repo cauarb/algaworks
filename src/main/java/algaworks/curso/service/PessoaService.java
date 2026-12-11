@@ -2,37 +2,35 @@ package algaworks.curso.service;
 
 import algaworks.curso.model.Pessoa;
 import algaworks.curso.repository.PessoaRepository;
-import jakarta.validation.Valid;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 
 @Service
 public class PessoaService {
 
-    @Autowired
-    PessoaRepository pessoaRepository;
+    private final PessoaRepository pessoaRepository;
 
-    public Pessoa atualizarPessoa(Long codigo, Pessoa pessoa) {
-        Pessoa pessoaSalva = pessoaRepository.findById(codigo)
-                .orElseThrow(() -> new EmptyResultDataAccessException(1));
-
-        BeanUtils.copyProperties(pessoa, pessoaSalva, "codigo");
-        return  pessoaRepository.save(pessoaSalva);
+    public PessoaService(PessoaRepository pessoaRepository) {
+        this.pessoaRepository = pessoaRepository;
     }
 
-    public Pessoa atualizarPropriedade(Long codigo, Boolean ativo) {
+    public Pessoa atualizar(Long codigo, Pessoa pessoa) {
         Pessoa pessoaSalva = buscarPessoaPeloCodigo(codigo);
-        pessoaSalva.setAtivo(ativo);
+
+        BeanUtils.copyProperties(pessoa, pessoaSalva, "codigo");
+
         return pessoaRepository.save(pessoaSalva);
     }
 
-    public Pessoa buscarPessoaPeloCodigo(Long codigo) {
-        Pessoa pessoaSalva = pessoaRepository.findById(codigo)
-                .orElseThrow(() -> new EmptyResultDataAccessException(1));
-
-        return  pessoaSalva;
+    public void atualizarPropriedadeAtivo(Long codigo, Boolean ativo) {
+        Pessoa pessoaSalva = buscarPessoaPeloCodigo(codigo);
+        pessoaSalva.setAtivo(ativo);
+        pessoaRepository.save(pessoaSalva);
     }
 
+    public Pessoa buscarPessoaPeloCodigo(Long codigo) {
+        return pessoaRepository.findById(codigo)
+                .orElseThrow(() -> new EmptyResultDataAccessException(1));
+    }
 }
